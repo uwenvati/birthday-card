@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Adariju ❤️</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Sacramento&display=swap"
+        rel="stylesheet">
+    <style>
+        /* --- RESET & VARIABLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            /* Prevent selection for app-like feel */
+        }
+
+        :root {
+            --bg-pink: #ffd1dc;
+            --dark-pink: #d46a8d;
+            --heart-red: #ff4d6d;
+            --retro-white: #fffdf5;
+            --text-color: #590d22;
+            --shadow: 4px 4px 0px rgba(89, 13, 34, 0.2);
+            --crt-scanline: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-pink);
+            font-family: 'Courier Prime', monospace;
+            /* Typewriter font */
+            color: var(--text-color);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- CRT EFFECT --- */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            /* Scanlines */
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.15) 100%);
+            /* Vignette */
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* --- UTILS --- */
+        .hidden {
+            display: none !important;
+        }
+
+        .center-stage {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        button {
+            background: var(--retro-white);
+            border: 2px solid var(--text-color);
+            padding: 10px 20px;
+            font-family: 'Courier Prime', monospace;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+            margin: 10px;
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(89, 13, 34, 0.2);
+        }
+
+        button:hover {
+            background: #fff0f5;
+        }
+
+        input {
+            background: var(--retro-white);
+            border: 2px solid var(--text-color);
+            padding: 10px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1rem;
+            color: var(--text-color);
+            outline: none;
+            margin: 10px 0;
+            width: 80%;
+            max-width: 300px;
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .error-msg {
+            color: var(--heart-red);
+            font-size: 0.9rem;
+            min-height: 1.2em;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        /* --- STAGE 1: ENVELOPE --- */
+        .envelope-container {
+            position: relative;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #ff8fa3;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid var(--text-color);
+            box-shadow: var(--shadow);
+        }
+
+        /* Flap */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #ff758f;
+            /* Slightly darker pink */
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+            transform-origin: top;
+            transition: transform 1s;
+            z-index: 5;
+        }
+
+        .envelope.open::after {
+            transform: rotateX(180deg);
+        }
+
+        .heart-icon {
+            font-family: 'Courier Prime', monospace;
+            /* Fallback icon style if needed, but using unicode/css */
+            font-size: 4rem;
+            color: var(--text-color);
+            z-index: 6;
+            filter: drop-shadow(2px 2px 0px rgba(255, 255, 255, 0.5));
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .open-me-text {
+            margin-top: 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            animation: pulse-text 2s infinite;
+            background: var(--retro-white);
+            padding: 10px;
+            border: 2px solid var(--text-color);
+            box-shadow: var(--shadow);
+        }
+
+        /* --- MODAL STYLE (Reused for Questions) --- */
+        .retro-modal {
+            background: var(--retro-white);
+            border: 3px double var(--text-color);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .retro-modal h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            border-bottom: 2px dashed var(--dark-pink);
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        /* --- STAGE 5: LETTER --- */
+        #stage-5 {
+            display: flex;
+            flex-direction: row;
+            /* Desktop default: Side by Side */
+            justify-content: center;
+            align-items: center;
+            width: 95vw;
+            height: 90vh;
+            background: #fff0f5;
+            border: 4px solid var(--text-color);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            /* Prevent body scroll if possible, content handles it */
+            display: none;
+            gap: 40px;
+        }
+
+        /* Paper Area */
+        .letter-paper {
+            background: white;
+            padding: 30px;
+            width: 50%;
+            /* Take up half space */
+            max-width: 500px;
+            height: 90%;
+            /* Fixed height for scrollable content inside if needed */
+            border: 1px solid #eee;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            overflow-y: auto;
+            /* Scroll text if too long */
+        }
+
+        /* Photo Embed */
+        .photo-frame {
+            width: 150px;
+            height: 150px;
+            border: 5px solid white;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background: #ffc2d1;
+            transform: rotate(-2deg);
+            flex-shrink: 0;
+            margin-bottom: 10px;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Text Area */
+        .letter-content {
+            font-family: 'Courier Prime', monospace;
+            /* Typewriter style */
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #4a0a1a;
+            width: 100%;
+            text-align: left;
+        }
+
+        /* Tree Area */
+        .tree-area {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 40%;
+            height: 90%;
+            justify-content: flex-end;
+        }
+
+        .love-tree {
+            width: 100%;
+            max-width: 350px;
+            height: auto;
+            position: relative;
+            animation: tree-sway 4s ease-in-out infinite;
+            /* Subtle sway */
+        }
+
+        .love-tree img {
+            width: 100%;
+            display: block;
+        }
+
+        .tree-foliage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80%;
+            /* Cover the leafy part */
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Animations */
+        @keyframes tree-sway {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(1deg) scale(1.02);
+            }
+        }
+
+        /* Heart leaves generated by JS or fixed CSS */
+        .leaf-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: float-leaf 3s infinite ease-in-out;
+            color: var(--dark-pink);
+        }
+
+        .tree-msg {
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        .footer-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            color: var(--text-color);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes custom-cursor {
+
+            0%,
+            100% {
+                border-color: transparent;
+            }
+
+            50% {
+                border-color: var(--text-color);
+            }
+        }
+
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse-text {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes float-leaf {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* --- MEDIA QUERIES --- */
+        @media (max-width: 800px) {
+            #stage-5 {
+                flex-direction: column;
+                overflow-y: auto;
+                justify-content: flex-start;
+                padding-bottom: 50px;
+                /* Space for footer */
+            }
+
+            .letter-paper {
+                width: 100%;
+                height: auto;
+                min-height: 50vh;
+            }
+
+            .tree-area {
+                width: 100%;
+                height: auto;
+                min-height: 300px;
+                margin-top: 20px;
+                flex-shrink: 0;
+            }
+
+            .retro-modal {
+                padding: 15px;
+                width: 95%;
+            }
+
+            .envelope {
+                width: 250px;
+                height: 160px;
+            }
+
+            .envelope::after {
+                border-left: 125px solid transparent;
+                border-right: 125px solid transparent;
+                border-top: 80px solid #ff758f;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            /* Mobile Phone Adjustments */
+            button {
+                padding: 15px 25px;
+                /* Larger touch target */
+                font-size: 1.2rem;
+                width: 100%;
+                /* Full width buttons usually better on mobile */
+                margin: 10px 0;
+            }
+
+            .retro-modal {
+                padding: 20px 10px;
+            }
+
+            input {
+                font-size: 1.1rem;
+                /* Prevent zoom on verify */
+                padding: 12px;
+                width: 100%;
+            }
+
+            .envelope {
+                width: 220px;
+                height: 140px;
+            }
+
+            .envelope::after {
+                border-left: 110px solid transparent;
+                border-right: 110px solid transparent;
+                border-top: 70px solid #ff758f;
+            }
+
+            .open-me-text {
+                font-size: 1rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .photo-frame {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        /* Utility for typewriter */
+        .typing-cursor::after {
+            content: '|';
+            animation: custom-cursor 0.8s infinite;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- STAGE 1: INTRO -->
+    <div id="stage-1" class="center-stage">
+        <div class="envelope-container" onclick="nextStage(2)">
+            <div class="envelope" id="envelope">
+                <div class="heart-icon">❤️</div>
+            </div>
+            <div class="open-me-text">Open me</div>
+        </div>
+    </div>
+
+    <!-- STAGE 2: QUESTION 1 -->
+    <div id="stage-2" class="center-stage hidden">
+        <div class="retro-modal">
+            <h2>System Query</h2>
+            <p>Are you my baby?</p>
+            <div class="button-group">
+                <button onclick="handleQ1('no')">No</button>
+                <button onclick="handleQ1('yes')">Yes</button>
+            </div>
+            <p id="q1-error" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- STAGE 3: QUESTION 2 (NAME) -->
+    <div id="stage-3" class="center-stage hidden">
+        <div class="retro-modal">
+            <h2>Identification</h2>
+            <p>What is your name?</p>
+            <input type="text" id="name-input" placeholder="Type here..." autocomplete="off">
+            <button onclick="handleQ2()">Submit</button>
+            <p id="q2-error" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- STAGE 4: QUESTION 3 (PLACES) -->
+    <div id="stage-4" class="center-stage hidden">
+        <div class="retro-modal">
+            <h2>Travel Protocol</h2>
+            <p>If you're Adariju, what are the 3 places you want to visit?</p>
+            <input type="text" class="place-input" placeholder="Place 1">
+            <input type="text" class="place-input" placeholder="Place 2">
+            <input type="text" class="place-input" placeholder="Place 3">
+            <div class="button-group">
+                <button onclick="handleQ3()">Submit</button>
+                <button onclick="resetPlaces()">Reset</button>
+            </div>
+            <p id="q3-error" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- STAGE 5: LETTER REVEAL -->
+    <div id="stage-5" class="hidden">
+
+        <div class="letter-paper">
+            <div class="photo-frame">
+                <!-- Using local asset -->
+                <img src="assets/baby.jpg" alt="Baby Adariju">
+            </div>
+            <div class="letter-content" id="letter-content">
+                <!-- Text types here -->
+            </div>
+        </div>
+
+        <div class="tree-area">
+            <div class="love-tree" id="love-tree">
+                <img src="assets/tree.png" alt="Love Tree">
+                <div class="tree-foliage" id="tree-foliage">
+                    <!-- Hearts injected by JS -->
+                </div>
+            </div>
+            <div class="footer-msg">Made with love, just for you 🤍</div>
+        </div>
+
+    </div>
+
+    <!-- AUDIO (Optional) - Autoplay policies might block this without interaction, but since user clicks 'Open Me', we can trigger it then. -->
+    <audio id="bg-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-dreaming-big-31.mp3" type="audio/mpeg">
+        <!-- Generic soft background music -->
+    </audio>
+
+    <script>
+        // --- CONFIG ---
+        const CORRECT_NAME = "adariju";
+        const CORRECT_PLACES = ["japan", "seychelles", "maldives"];
+        const LETTER_LINES = [
+            "Hi my beautiful baby ❤️",
+            "Happy birthday Adariju 💕",
+            "I pray this new year brings you peace ✨, clarity 🌸, joy 😊, and reminders of how deeply valued you are 💖.",
+            "You matter to me more than I always know how to explain 🥺❤️.",
+            "Today, and always, you are worth choosing. 🌹🥰❤️"
+        ];
+
+        // --- STATE ---
+        let currentStage = 1;
+
+        // --- HELPERS ---
+        function get(id) { return document.getElementById(id); }
+        function show(id) { get(id).classList.remove('hidden'); }
+        function hide(id) { get(id).classList.add('hidden'); }
+
+        function transition(from, to) {
+            const elFrom = get('stage-' + from);
+            const elTo = get('stage-' + to);
+
+            elFrom.style.opacity = '0';
+            setTimeout(() => {
+                hide('stage-' + from);
+                if (to === 5) {
+                    // Stage 5 is flex, not default block
+                    elTo.classList.remove('hidden'); // Fix: must remove hidden class which has !important
+                    elTo.style.display = 'flex';
+                } else {
+                    show('stage-' + to);
+                }
+                // Trigger reflow
+                void elTo.offsetWidth;
+                elTo.style.opacity = '1';
+
+                // Specific logic for letter start (Stage 5)
+                if (to === 5) startLetterSequence();
+
+            }, 500);
+        }
+
+        // --- HANDLERS ---
+
+        function nextStage(stageNum) {
+            // Attempt to play music on first interaction
+            if (stageNum === 2) {
+                const audio = get('bg-music');
+                audio.volume = 0.3;
+                audio.play().catch(e => console.log("Audio play blocked until interaction"));
+            }
+            transition(currentStage, stageNum);
+            currentStage = stageNum;
+        }
+
+        function handleQ1(answer) {
+            const errorEl = get('q1-error');
+            if (answer === 'no') {
+                errorEl.innerText = "Wrong answer, try again my love ❤️";
+                // Shake effect
+                get('stage-2').querySelector('.retro-modal').style.animation = "shake 0.5s";
+                setTimeout(() => get('stage-2').querySelector('.retro-modal').style.animation = "", 500);
+            } else {
+                errorEl.innerText = "";
+                nextStage(3);
+            }
+        }
+
+        function handleQ2() {
+            const input = get('name-input').value.trim();
+            const errorEl = get('q2-error');
+
+            if (input.toLowerCase() === CORRECT_NAME) {
+                errorEl.innerText = "";
+                nextStage(4);
+            } else {
+                errorEl.innerText = "That's not my baby... try again ❤️";
+            }
+        }
+
+        function handleQ3() {
+            const inputs = document.querySelectorAll('.place-input');
+            const answers = Array.from(inputs).map(i => i.value.trim().toLowerCase());
+            const errorEl = get('q3-error');
+
+            // Check if every correct place is present in answers (order doesn't matter)
+            // AND ensure 3 inputs provided
+            const allCorrect = CORRECT_PLACES.every(place => answers.includes(place));
+            const hasThreeUnique = new Set(answers).size === 3; // Basic check to prevent duplicates if user is cheeky
+
+            if (allCorrect) {
+                errorEl.innerText = "";
+                startConfetti();
+                nextStage(5);
+            } else {
+                errorEl.innerText = "Not quite right... try again my baby ❤️";
+            }
+        }
+
+        function resetPlaces() {
+            const inputs = document.querySelectorAll('.place-input');
+            inputs.forEach(i => i.value = "");
+            get('q3-error').innerText = "";
+        }
+
+        // --- LETTER ANIMATION ---
+
+        async function startLetterSequence() {
+            const container = get('letter-content');
+            container.innerHTML = "";
+
+            for (let i = 0; i < LETTER_LINES.length; i++) {
+                const lineSpan = document.createElement('span');
+                lineSpan.style.display = "block";
+                lineSpan.style.marginBottom = "15px";
+                lineSpan.classList.add('typing-cursor'); // Add cursor
+                container.appendChild(lineSpan);
+
+                await typeLine(lineSpan, LETTER_LINES[i]);
+
+                lineSpan.classList.remove('typing-cursor'); // Remove cursor after done
+                await wait(1000); // Pause between lines
+            }
+        }
+
+        function typeLine(element, text) {
+            return new Promise(resolve => {
+                let i = 0;
+                const speed = 70; // typing speed per char
+
+                function type() {
+                    if (i < text.length) {
+                        element.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(type, speed);
+                    } else {
+                        resolve();
+                    }
+                }
+                type();
+            });
+        }
+
+        function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // --- VISUALS ---
+
+        function initTree() {
+            const foliage = get('tree-foliage');
+            const colors = ['#ff4d6d', '#c9184a', '#ff758f', '#ff8fa3', '#ffb3c1'];
+
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('leaf-heart');
+                heart.innerText = ['❤️', '💕', '🔒', '💖'][Math.floor(Math.random() * 4)];
+
+                // Random position within container
+                heart.style.left = Math.random() * 80 + 10 + '%';
+                heart.style.bottom = Math.random() * 80 + '%';
+                heart.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+
+                foliage.appendChild(heart);
+            }
+        }
+
+        function startConfetti() {
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'][Math.floor(Math.random() * 5)];
+                confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+                document.body.appendChild(confetti);
+            }
+        }
+
+        // Initialize
+        initTree();
+
+        // CSS specific for shake
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes shake {
+                0% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                50% { transform: translateX(5px); }
+                75% { transform: translateX(-5px); }
+                100% { transform: translateX(0); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+    </script>
+</body>
+
+</html>
